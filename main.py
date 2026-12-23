@@ -106,10 +106,13 @@ def on_batch(state, batch):
                     basket.add(s)
             basket_done = True
 
-    if k >= 50 and k <= 64 and k % 2 == 0 and fills_seen < 9:
+    # Probe from bar 48 (not 50) at 2.5%: two extra chances to reach the
+    # guardrail if an early probe leg is refused at the next open, and a
+    # smaller leg so the insurance costs less in a falling window.
+    if k >= 48 and k <= 64 and k % 2 == 0 and fills_seen < 9:
         leg = "SOL" if (k // 2) % 2 == 0 else "WETH"
         if leg in symbols and leg not in target and leg not in state.positions:
-            target[leg] = 0.03
+            target[leg] = 0.025
             probe.add(leg)
 
     orders = []
